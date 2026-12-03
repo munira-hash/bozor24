@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bozor24 Marketplace — Dinamik Kengash Simulyatori</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-color: #0f172a; color: #f8fafc; }
+    input[type="range"] { accent-color: #10b981; cursor: pointer; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 1rem; }
+  </style>
+</head>
+<body class="min-h-screen p-4 md:p-8">
+  <div class="max-w-6xl mx-auto space-y-6">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-700 pb-5">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Bozor24 Marketplace • To'liq Dinamik Simulyator</span>
+        <h1 class="text-2xl md:text-3xl font-extrabold text-white mt-1">Bepul yetkazib berish chegarasi va Sof foyda modeli</h1>
+      </div>
+      <div class="flex gap-2 flex-wrap">
+        <button onclick="setPreset(150000, 18000, 0)" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-700 hover:bg-slate-600 text-white transition">Hozirgi (150k)</button>
+        <button onclick="setPreset(100000, 18000, 25)" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-rose-600/80 hover:bg-rose-600 text-white transition">Marketing (100k)</button>
+        <button onclick="setPreset(180000, 14000, 0)" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white transition">Tavsiya (180k + Batching)</button>
+      </div>
+    </div>
+
+    <!-- Status Banner -->
+    <div id="statusBanner" class="p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 transition-all">
+      <div>
+        <div id="statusBadge" class="text-xs font-bold uppercase tracking-wider"></div>
+        <div id="statusTitle" class="text-lg font-bold mt-0.5"></div>
+      </div>
+      <div class="sm:text-right">
+        <div class="text-xs text-slate-300">Zararsizlik nuqtasi (Break-even savat)</div>
+        <div id="breakEvenVal" class="text-xl font-extrabold text-amber-400">177 778 so'm</div>
+      </div>
+    </div>
+
+    <!-- Controls + KPIs -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Sliders -->
+      <div class="lg:col-span-5 card p-6 space-y-6">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300">Parametrlarni boshqarish</h2>
+
+        <div>
+          <div class="flex justify-between text-sm font-semibold mb-1.5">
+            <span>Bepul yetkazish chegarasi</span>
+            <span id="threshLabel" class="text-emerald-400 font-bold">150 000 so'm</span>
+          </div>
+          <input id="threshSlider" type="range" min="80000" max="220000" step="1000" value="150000" class="w-full" oninput="recalculate()" />
+          <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+            <span>80 000</span><span>150 000</span><span>220 000</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex justify-between text-sm font-semibold mb-1.5">
+            <span>Kuryer tannarxi (1 buyurtma)</span>
+            <span id="courierLabel" class="text-emerald-400 font-bold">18 000 so'm</span>
+          </div>
+          <input id="courierSlider" type="range" min="12000" max="20000" step="500" value="18000" class="w-full" oninput="recalculate()" />
+          <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+            <span>12 000 (Batching)</span><span>18 000 (Hozirgi)</span><span>20 000</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex justify-between text-sm font-semibold mb-1.5">
+            <span>50–100k savatlar migratsiyasi</span>
+            <span id="migLabel" class="text-emerald-400 font-bold">0%</span>
+          </div>
+          <input id="migSlider" type="range" min="0" max="50" step="1" value="0" class="w-full" oninput="recalculate()" />
+          <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+            <span>0%</span><span>25% (Marketing)</span><span>50%</span>
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-slate-700 text-xs text-slate-400 space-y-1">
+          <div>• Take rate: <strong class="text-slate-200">12,0%</strong> | Acquiring: <strong class="text-slate-200">1,2%</strong></div>
+          <div>• Support: <strong class="text-slate-200">1 200 so'm</strong> | Doimiy xarajat: <strong class="text-slate-200">2,80 mlrd so'm</strong></div>
+        </div>
+      </div>
+
+      <!-- Results Grid -->
+      <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="card p-5">
+          <div class="text-xs text-slate-400 uppercase font-semibold">Jami GMV</div>
+          <div id="gmvVal" class="text-2xl font-extrabold text-white mt-1">53,54 mlrd so'm</div>
+          <div id="ordersVal" class="text-xs text-slate-400 mt-1">400 000 ta buyurtma</div>
+        </div>
+
+        <div class="card p-5">
+          <div class="text-xs text-slate-400 uppercase font-semibold">Yetkazib berish subsidiyasi</div>
+          <div id="subVal" class="text-2xl font-extrabold text-amber-400 mt-1">2,16 mlrd so'm</div>
+          <div id="freeOrdersVal" class="text-xs text-slate-400 mt-1">120 000 ta bepul buyurtma</div>
+        </div>
+
+        <div class="card p-5">
+          <div class="text-xs text-slate-400 uppercase font-semibold">Kannibalizatsiya (Sof yo'qotish)</div>
+          <div id="canVal" class="text-2xl font-extrabold text-rose-400 mt-1">0 so'm</div>
+          <div id="canPctVal" class="text-xs text-slate-400 mt-1">Mavjud mijozlarga berilgan tekin kuryer</div>
+        </div>
+
+        <div class="card p-5">
+          <div class="text-xs text-slate-400 uppercase font-semibold">Umumiy Contribution</div>
+          <div id="contribVal" class="text-2xl font-extrabold text-sky-400 mt-1">3,14 mlrd so'm</div>
+          <div id="unitContribVal" class="text-xs text-slate-400 mt-1">O'rtacha 7 856 so'm / buyurtma</div>
+        </div>
+
+        <div class="sm:col-span-2 card p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-2" id="profitCard">
+          <div>
+            <div class="text-xs uppercase font-bold tracking-wider text-slate-300">Oylik Sof Foyda / Zarar</div>
+            <div id="netProfitVal" class="text-3xl font-extrabold mt-1">+342,32 mln so'm</div>
+          </div>
+          <div class="sm:text-right">
+            <div class="text-xs text-slate-400">Kunlik / Daqiqalik dinamika</div>
+            <div id="burnRateVal" class="text-sm font-bold text-slate-200 mt-1">+11,41 mln so'm / kun</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Segment Breakdown Table -->
+    <div class="card p-6 overflow-x-auto">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 gap-2">
+        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300">Savat guruhlari bo'yicha jonli taqsimot (Unit Economics)</h3>
+        <span class="text-xs text-slate-400">Slayderlar o'zgarganda har bir segment avtomatik qayta hisoblanadi</span>
+      </div>
+      <table class="w-full text-left border-collapse text-sm">
+        <thead>
+          <tr class="border-b border-slate-700 text-xs uppercase text-slate-400">
+            <th class="py-2.5 px-3">Savat guruhi</th>
+            <th class="py-2.5 px-3 text-right">Buyurtmalar</th>
+            <th class="py-2.5 px-3 text-right">O'rtacha savat</th>
+            <th class="py-2.5 px-3 text-center">Yetkazib berish</th>
+            <th class="py-2.5 px-3 text-right">1 buyurtma hissasi</th>
+            <th class="py-2.5 px-3 text-right">Guruh hissasi</th>
+          </tr>
+        </thead>
+        <tbody id="segmentTableBody" class="divide-y divide-slate-800"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    function fmtMoney(val) {
+      const abs = Math.abs(val);
+      const sign = val < 0 ? '-' : (val > 0 ? '+' : '');
+      if (abs >= 1e9) return sign + (abs / 1e9).toFixed(3).replace('.', ',') + " mlrd so'm";
+      if (abs >= 1e6) return sign + (abs / 1e6).toFixed(2).replace('.', ',') + " mln so'm";
+      return sign + Math.round(abs).toLocaleString('ru-RU') + " so'm";
+    }
+
+    function fmtPlain(val) {
+      if (val >= 1e9) return (val / 1e9).toFixed(3).replace('.', ',') + " mlrd so'm";
+      if (val >= 1e6) return (val / 1e6).toFixed(2).replace('.', ',') + " mln so'm";
+      return Math.round(val).toLocaleString('ru-RU') + " so'm";
+    }
+
+    function setPreset(thresh, courier, mig) {
+      document.getElementById('threshSlider').value = thresh;
+      document.getElementById('courierSlider').value = courier;
+      document.getElementById('migSlider').value = mig;
+      recalculate();
+    }
+
+    function recalculate() {
+      const thresh = Number(document.getElementById('threshSlider').value);
+      const courier = Number(document.getElementById('courierSlider').value);
+      const migPct = Number(document.getElementById('migSlider').value) / 100;
+
+      document.getElementById('threshLabel').textContent = thresh.toLocaleString('ru-RU') + " so'm";
+      document.getElementById('courierLabel').textContent = courier.toLocaleString('ru-RU') + " so'm";
+      document.getElementById('migLabel').textContent = Math.round(migPct * 100) + "%";
+
+      // 1. Umumiy buyurtmalar o'sishi (150k bazaga nisbatan uzluksiz)
+      let growth = 1.0;
+      if (thresh < 150000) {
+        growth = 1.0 + 0.06 * ((150000 - thresh) / 50000);
+      } else if (thresh > 150000) {
+        const dropFraction = Math.min(0.6, ((thresh - 150000) / 30000) * 0.25);
+        const lostOrders = 80000 * dropFraction;
+        growth = (400000 - lostOrders) / 400000;
+      }
+
+      // 2. Savat guruhlarini shakllantirish
+      const g1_orders = 60000 * growth;
+      const g1_aov = 35000;
+
+      const mig_base = 120000 * migPct;
+      const g2_orders = (120000 - mig_base) * growth;
+      const g2_aov = 72000;
+
+      const g_mig_orders = mig_base * growth;
+      const g_mig_aov = thresh <= 100000 ? 112000 : Math.max(112000, thresh + 8000);
+
+      const g3_orders = 100000 * growth;
+      const g3_aov = 124000;
+
+      // Free-delivery eligibility is estimated from each basket band's range,
+      // rather than comparing the threshold only with the band's average.
+      // This makes eligibility change smoothly as the threshold slider moves.
+      function freeShareInBand(minValue, maxValue, threshold) {
+        if (threshold <= minValue) return 1;
+        if (threshold >= maxValue) return 0;
+        return (maxValue - threshold) / (maxValue - minValue);
+      }
+
+      const g4_orders = 80000 * growth;
+      const g4_aov = 190000; // Keep the observed average basket value fixed.
+      const g5_orders = 40000 * growth;
+      const g5_aov = 380000; // Open-ended band: use the supplied representative average.
+
+      const g1_free_ratio = freeShareInBand(0, 50000, thresh);
+      const g2_free_ratio = freeShareInBand(50000, 100000, thresh);
+      const g3_free_ratio = freeShareInBand(100000, 150000, thresh);
+      const g4_free_ratio = freeShareInBand(150000, 250000, thresh);
+      const g5_free_ratio = g5_aov >= thresh ? 1 : 0;
+
+      const segments = [
+        { name: "0 – 50 000", orders: g1_orders, aov: g1_aov, freeRatio: g1_free_ratio, baseFreeRatio: freeShareInBand(0, 50000, 150000), baseFreeOrders: 0 },
+        { name: "50 – 100 000", orders: g2_orders, aov: g2_aov, freeRatio: g2_free_ratio, baseFreeRatio: freeShareInBand(50000, 100000, 150000), baseFreeOrders: 0 },
+        { name: "Migratsiya (50–100k → yuqori)", orders: g_mig_orders, aov: g_mig_aov, freeRatio: g_mig_aov >= thresh ? 1 : 0, baseFreeRatio: 0, baseFreeOrders: 0 },
+        { name: "100 – 150 000", orders: g3_orders, aov: g3_aov, freeRatio: g3_free_ratio, baseFreeRatio: freeShareInBand(100000, 150000, 150000), baseFreeOrders: 0 },
+        { name: "150 – 250 000", orders: g4_orders, aov: g4_aov, freeRatio: g4_free_ratio, baseFreeRatio: 1, baseFreeOrders: 80000 },
+        { name: "250 000 dan yuqori", orders: g5_orders, aov: g5_aov, freeRatio: g5_free_ratio, baseFreeRatio: 1, baseFreeOrders: 40000 }
+      ];
+
+      let totalOrders = 0;
+      let gmv = 0;
+      let freeOrders = 0;
+      let cannibalizedOrders = 0;
+      let tbodyHtml = "";
+
+      segments.forEach(s => {
+        if (s.orders <= 0) return;
+        const segGmv = s.orders * s.aov;
+        const segFreeOrders = s.orders * s.freeRatio;
+        const unitSub = s.freeRatio * courier;
+        const unitContrib = (s.aov * 0.108) - 1200 - unitSub;
+        const segContrib = unitContrib * s.orders;
+
+        totalOrders += s.orders;
+        gmv += segGmv;
+        freeOrders += segFreeOrders;
+
+        // Cannibalization counts only the increase in free-delivery eligibility
+        // versus the original 150,000 UZS threshold, excluding migrated orders.
+        if (s.name !== "Migratsiya (50–100k → yuqori)") {
+          const baseOrders = s.name === "0 – 50 000" ? 60000
+            : s.name === "50 – 100 000" ? 120000 - mig_base
+            : s.name === "100 – 150 000" ? 100000
+            : s.name === "150 – 250 000" ? 80000
+            : 40000;
+          cannibalizedOrders += baseOrders * Math.max(0, s.freeRatio - (s.baseFreeRatio || 0));
+        }
+
+        const badgeHtml = s.freeRatio === 1
+          ? `<span class="px-2 py-0.5 text-xs rounded-full bg-emerald-500/20 text-emerald-300 font-semibold">BEPUL (100%)</span>`
+          : (s.freeRatio > 0
+            ? `<span class="px-2 py-0.5 text-xs rounded-full bg-amber-500/20 text-amber-300 font-semibold">QISMAN (${Math.round(s.freeRatio*100)}%)</span>`
+            : `<span class="px-2 py-0.5 text-xs rounded-full bg-slate-700 text-slate-300">Mijoz to'laydi</span>`);
+
+        const unitColor = unitContrib >= 0 ? "text-emerald-400" : "text-rose-400";
+
+        tbodyHtml += `
+          <tr class="hover:bg-slate-800/50">
+            <td class="py-2.5 px-3 font-medium text-white">${s.name}</td>
+            <td class="py-2.5 px-3 text-right text-slate-300">${Math.round(s.orders).toLocaleString('ru-RU')}</td>
+            <td class="py-2.5 px-3 text-right text-slate-300">${Math.round(s.aov).toLocaleString('ru-RU')} so'm</td>
+            <td class="py-2.5 px-3 text-center">${badgeHtml}</td>
+            <td class="py-2.5 px-3 text-right font-bold ${unitColor}">${fmtMoney(unitContrib)}</td>
+            <td class="py-2.5 px-3 text-right font-semibold text-slate-200">${fmtMoney(segContrib)}</td>
+          </tr>
+        `;
+      });
+
+      document.getElementById('segmentTableBody').innerHTML = tbodyHtml;
+
+      const commission = gmv * 0.12;
+      const acquiring = gmv * 0.012;
+      const support = totalOrders * 1200;
+      const subsidy = freeOrders * courier;
+      const contribution = commission - subsidy - acquiring - support;
+      const netProfit = contribution - 2800000000;
+      const breakEven = (courier + 1200) / 0.108;
+      const cannibalizationCost = cannibalizedOrders * courier;
+
+      document.getElementById('breakEvenVal').textContent = Math.round(breakEven).toLocaleString('ru-RU') + " so'm";
+      document.getElementById('gmvVal').textContent = fmtPlain(gmv);
+      document.getElementById('ordersVal').textContent = Math.round(totalOrders).toLocaleString('ru-RU') + " ta buyurtma";
+      document.getElementById('subVal').textContent = fmtPlain(subsidy);
+      document.getElementById('freeOrdersVal').textContent = Math.round(freeOrders).toLocaleString('ru-RU') + " ta bepul buyurtma";
+      document.getElementById('canVal').textContent = fmtPlain(cannibalizationCost);
+
+      const addedFreeOrders = Math.max(1, freeOrders - 120000);
+      const canPct = cannibalizedOrders > 0 ? Math.min(100, (cannibalizedOrders / addedFreeOrders) * 100).toFixed(1) : "0.0";
+      document.getElementById('canPctVal').textContent = cannibalizedOrders > 0
+        ? `Yangi subsidiyaning ${canPct}% i eski mijozlarga`
+        : "Kannibalizatsiya yo'q";
+
+      document.getElementById('contribVal').textContent = fmtPlain(contribution);
+      document.getElementById('unitContribVal').textContent = "O'rtacha " + Math.round(contribution / totalOrders).toLocaleString('ru-RU') + " so'm / buyurtma";
+
+      const npEl = document.getElementById('netProfitVal');
+      npEl.textContent = fmtMoney(netProfit);
+      npEl.className = "text-3xl font-extrabold mt-1 " + (netProfit >= 0 ? "text-emerald-400" : "text-rose-400");
+
+      const daily = netProfit / 30;
+      const perMin = netProfit / (30 * 24 * 60);
+      document.getElementById('burnRateVal').textContent = `${fmtMoney(daily)} / kun (${Math.round(perMin).toLocaleString('ru-RU')} so'm/daq)`;
+
+      const banner = document.getElementById('statusBanner');
+      const badge = document.getElementById('statusBadge');
+      const title = document.getElementById('statusTitle');
+      const profitCard = document.getElementById('profitCard');
+
+      if (netProfit < 0) {
+        banner.className = "p-4 rounded-xl border border-rose-500/50 bg-rose-950/60 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3";
+        badge.className = "text-xs font-bold uppercase tracking-wider text-rose-400";
+        badge.textContent = "XAVFLI ZONA • ZARAR REJIMI";
+        const daysToBurn = (342320000 / Math.abs(daily)).toFixed(1);
+        title.textContent = `Kompaniya zarar ko'rmoqda! Sentyabr foydasi ${daysToBurn} kunda yonib tugaydi.`;
+        profitCard.style.borderColor = "#f43f5e";
+      } else {
+        banner.className = "p-4 rounded-xl border border-emerald-500/50 bg-emerald-950/60 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3";
+        badge.className = "text-xs font-bold uppercase tracking-wider text-emerald-400";
+        badge.textContent = "BARQAROR • FOYDA REJIMI";
+        title.textContent = "Unit economics ijobiy: kompaniya barqaror foyda keltirmoqda.";
+        profitCard.style.borderColor = "#10b981";
+      }
+    }
+
+    recalculate();
+  </script>
+</body>
+</html>
