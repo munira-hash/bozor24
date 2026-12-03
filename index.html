@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bozor24 Marketplace — Jonli Kengash Simulyatori (v3)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #0f172a;
+      color: #f8fafc;
+      line-height: 1.5;
+      padding: 24px;
+    }
+    .container { max-width: 1140px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+    .header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 16px; border-bottom: 1px solid #334155; padding-bottom: 18px;
+    }
+    .kicker { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #10b981; }
+    h1 { font-size: 24px; font-weight: 800; color: #ffffff; margin-top: 4px; }
+    .presets { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      padding: 8px 14px; font-size: 12px; font-weight: 700; border: none; border-radius: 8px;
+      cursor: pointer; color: #fff; transition: opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.88; }
+    .btn-slate { background: #334155; }
+    .btn-red { background: #e11d48; }
+    .btn-green { background: #059669; }
+
+    .banner {
+      padding: 16px 20px; border-radius: 12px; border: 1px solid #334155;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .banner-profit { background: rgba(6, 78, 59, 0.55); border-color: rgba(16, 185, 129, 0.5); }
+    .banner-loss { background: rgba(136, 19, 55, 0.55); border-color: rgba(244, 63, 94, 0.5); }
+    .badge-profit { color: #34d399; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; }
+    .badge-loss { color: #fb7185; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; }
+    .banner-title { font-size: 16px; font-weight: 700; margin-top: 2px; }
+    .be-label { font-size: 12px; color: #cbd5e1; }
+    .be-val { font-size: 20px; font-weight: 800; color: #fbbf24; }
+
+    .grid-main { display: grid; grid-template-columns: 5fr 7fr; gap: 20px; }
+    @media (max-width: 900px) { .grid-main { grid-template-columns: 1fr; } }
+
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 20px; }
+    .section-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #94a3b8; margin-bottom: 18px; }
+
+    .slider-group { margin-bottom: 20px; }
+    .slider-header { display: flex; justify-content: space-between; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+    .slider-val { color: #34d399; font-weight: 800; }
+    input[type="range"] {
+      width: 100%; height: 6px; background: #334155; border-radius: 4px; outline: none;
+      accent-color: #10b981; cursor: pointer;
+    }
+    .slider-ticks { display: flex; justify-content: space-between; font-size: 11px; color: #94a3b8; margin-top: 4px; }
+    .notes { border-top: 1px solid #334155; padding-top: 12px; font-size: 12px; color: #94a3b8; }
+    .notes strong { color: #e2e8f0; }
+
+    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 550px) { .kpi-grid { grid-template-columns: 1fr; } }
+    .kpi-label { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #94a3b8; }
+    .kpi-num { font-size: 22px; font-weight: 800; margin-top: 4px; }
+    .kpi-sub { font-size: 12px; color: #94a3b8; margin-top: 4px; }
+    .kpi-full { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; border-width: 2px; }
+
+    .text-white { color: #ffffff; }
+    .text-amber { color: #fbbf24; }
+    .text-rose { color: #fb7185; }
+    .text-sky { color: #38bdf8; }
+    .text-green { color: #34d399; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+    th { padding: 10px 12px; border-bottom: 1px solid #334155; font-size: 11px; text-transform: uppercase; color: #94a3b8; }
+    td { padding: 10px 12px; border-bottom: 1px solid #1e293b; }
+    tr:hover td { background: rgba(51, 65, 85, 0.35); }
+    .text-right { text-align: right; }
+    .text-center { text-align: center; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .pill-free { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .pill-part { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+    .pill-paid { background: #334155; color: #cbd5e1; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <div class="kicker">Bozor24 Marketplace • Uzluksiz Dinamik Simulyator</div>
+        <h1>Bepul yetkazib berish chegarasi va Sof foyda modeli</h1>
+      </div>
+      <div class="presets">
+        <button type="button" class="btn btn-slate" id="btnPreset150">Hozirgi (150k)</button>
+        <button type="button" class="btn btn-red" id="btnPreset100">Marketing (100k)</button>
+        <button type="button" class="btn btn-green" id="btnPreset180">Tavsiya (180k + Batching)</button>
+      </div>
+    </div>
+
+    <div id="statusBanner" class="banner banner-profit">
+      <div>
+        <div id="statusBadge" class="badge-profit">BARQAROR • FOYDA REJIMI</div>
+        <div id="statusTitle" class="banner-title">Unit economics ijobiy: kompaniya barqaror foyda keltirmoqda.</div>
+      </div>
+      <div style="text-align: right;">
+        <div class="be-label">Zararsizlik nuqtasi (Break-even savat)</div>
+        <div id="breakEvenVal" class="be-val">177 778 so'm</div>
+      </div>
+    </div>
+
+    <div class="grid-main">
+      <div class="card">
+        <div class="section-title">Parametrlarni boshqarish</div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span>Bepul yetkazish chegarasi</span>
+            <span id="threshLabel" class="slider-val">150 000 so'm</span>
+          </div>
+          <input id="threshSlider" type="range" min="80000" max="220000" step="1000" value="150000" />
+          <div class="slider-ticks"><span>80 000</span><span>150 000</span><span>220 000</span></div>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span>Kuryer tannarxi (1 buyurtma)</span>
+            <span id="courierLabel" class="slider-val">18 000 so'm</span>
+          </div>
+          <input id="courierSlider" type="range" min="12000" max="20000" step="500" value="18000" />
+          <div class="slider-ticks"><span>12 000 (Batching)</span><span>18 000 (Hozirgi)</span><span>20 000</span></div>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span>50–100k savatlar migratsiyasi</span>
+            <span id="migLabel" class="slider-val">0%</span>
+          </div>
+          <input id="migSlider" type="range" min="0" max="50" step="1" value="0" />
+          <div class="slider-ticks"><span>0%</span><span>25% (Marketing)</span><span>50%</span></div>
+        </div>
+
+        <div class="notes">
+          <div>• Take rate: <strong>12,0%</strong> | Acquiring: <strong>1,2%</strong></div>
+          <div>• Support: <strong>1 200 so'm</strong> | Doimiy xarajat: <strong>2,80 mlrd so'm</strong></div>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="card">
+          <div class="kpi-label">Jami GMV</div>
+          <div id="gmvVal" class="kpi-num text-white">53,540 mlrd so'm</div>
+          <div id="ordersVal" class="kpi-sub">400 000 ta buyurtma</div>
+        </div>
+
+        <div class="card">
+          <div class="kpi-label">Yetkazib berish subsidiyasi</div>
+          <div id="subVal" class="kpi-num text-amber">2,160 mlrd so'm</div>
+          <div id="freeOrdersVal" class="kpi-sub">120 000 ta bepul buyurtma</div>
+        </div>
+
+        <div class="card">
+          <div class="kpi-label">Kannibalizatsiya (Sof yo'qotish)</div>
+          <div id="canVal" class="kpi-num text-rose">0 so'm</div>
+          <div id="canPctVal" class="kpi-sub">Kannibalizatsiya yo'q</div>
+        </div>
+
+        <div class="card">
+          <div class="kpi-label">Umumiy Contribution</div>
+          <div id="contribVal" class="kpi-num text-sky">3,142 mlrd so'm</div>
+          <div id="unitContribVal" class="kpi-sub">O'rtacha 7 856 so'm / buyurtma</div>
+        </div>
+
+        <div id="profitCard" class="card kpi-full" style="border-color: #10b981;">
+          <div>
+            <div class="kpi-label">Oylik Sof Foyda / Zarar</div>
+            <div id="netProfitVal" class="kpi-num text-green" style="font-size: 28px;">+342,32 mln so'm</div>
+          </div>
+          <div style="text-align: right;">
+            <div class="kpi-label">Kunlik / Daqiqalik dinamika</div>
+            <div id="burnRateVal" style="font-size: 14px; font-weight: 700; margin-top: 4px;">+11,41 mln so'm / kun</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card table-wrap">
+      <div class="section-title">Savat guruhlari bo'yicha jonli taqsimot (Har 1 000 so'm qadamda yangilanadi)</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Savat guruhi</th>
+            <th class="text-right">Buyurtmalar</th>
+            <th class="text-right">O'rtacha savat</th>
+            <th class="text-center">Bepul ulushi</th>
+            <th class="text-right">1 buyurtma hissasi</th>
+            <th class="text-right">Guruh hissasi</th>
+          </tr>
+        </thead>
+        <tbody id="segmentTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    function fmtNum(n) {
+      return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+    }
+
+    function fmtMoney(val) {
+      var abs = Math.abs(val);
+      var sign = val < 0 ? "-" : (val > 0 ? "+" : "");
+      if (abs >= 1e9) return sign + (abs / 1e9).toFixed(3).replace(".", ",") + " mlrd so'm";
+      if (abs >= 1e6) return sign + (abs / 1e6).toFixed(2).replace(".", ",") + " mln so'm";
+      return sign + fmtNum(abs) + " so'm";
+    }
+
+    function fmtPlain(val) {
+      if (val >= 1e9) return (val / 1e9).toFixed(3).replace(".", ",") + " mlrd so'm";
+      if (val >= 1e6) return (val / 1e6).toFixed(2).replace(".", ",") + " mln so'm";
+      return fmtNum(val) + " so'm";
+    }
+
+    // Har bir guruh ichida savatlar [min, max] oralig'ida taqsimlangan deb olinadi,
+    // shunda chegara 1 000 so'mga siljiganda ham bepul buyurtmalar soni uzluksiz o'zgaradi
+    function calcFreeRatio(minVal, maxVal, thresh) {
+      if (thresh <= minVal) return 1.0;
+      if (thresh >= maxVal) return 0.0;
+      return (maxVal - thresh) / (maxVal - minVal);
+    }
+
+    function recalculate() {
+      var thresh = parseFloat(document.getElementById("threshSlider").value);
+      var courier = parseFloat(document.getElementById("courierSlider").value);
+      var migPct = parseFloat(document.getElementById("migSlider").value) / 100.0;
+
+      document.getElementById("threshLabel").textContent = fmtNum(thresh) + " so'm";
+      document.getElementById("courierLabel").textContent = fmtNum(courier) + " so'm";
+      document.getElementById("migLabel").textContent = Math.round(migPct * 100) + "%";
+
+      // 150 000 bazaga nisbatan uzluksiz buyurtmalar o'sishi
+      var growth = 1.0;
+      if (thresh < 150000) {
+        growth = 1.0 + 0.06 * ((150000 - thresh) / 50000.0);
+      } else if (thresh > 150000) {
+        var dropFraction = Math.min(0.5, ((thresh - 150000) / 30000.0) * 0.25);
+        growth = (400000 - 80000 * dropFraction) / 400000.0;
+      }
+
+      var migBase = 120000 * migPct;
+      var migAov = thresh <= 100000 ? 112000 : Math.max(112000, thresh + 6000);
+      var migFreeRatio = migAov >= thresh ? 1.0 : calcFreeRatio(100000, 150000, thresh);
+
+      // 150-250k guruhi: chegara 150k dan oshsa, mijozlarning bir qismi savatni ko'taradi
+      var g4Aov = thresh > 150000 ? 190000 + (thresh - 150000) * 0.25 : 190000;
+      var g4FreeRatio = thresh <= 150000 ? 1.0 : Math.max(0, Math.min(1.0, 1.0 - ((thresh - 150000) / 120000)));
+
+      var segments = [
+        { name: "0 – 50 000", orders: 60000 * growth, aov: 35000, freeRatio: calcFreeRatio(0, 50000, thresh), baseFree: 0, baseCount: 60000 },
+        { name: "50 – 100 000", orders: (120000 - migBase) * growth, aov: 72000, freeRatio: calcFreeRatio(50000, 100000, thresh), baseFree: 0, baseCount: 120000 - migBase },
+        { name: "Migratsiya (50–100k → yuqori)", orders: migBase * growth, aov: migAov, freeRatio: migFreeRatio, baseFree: 0, baseCount: 0 },
+        { name: "100 – 150 000", orders: 100000 * growth, aov: 124000, freeRatio: calcFreeRatio(100000, 150000, thresh), baseFree: 0, baseCount: 100000 },
+        { name: "150 – 250 000", orders: 80000 * growth, aov: g4Aov, freeRatio: g4FreeRatio, baseFree: 80000, baseCount: 80000 },
+        { name: "250 000 dan yuqori", orders: 40000 * growth, aov: 380000, freeRatio: 1.0, baseFree: 40000, baseCount: 40000 }
+      ];
+
+      var totalOrders = 0;
+      var gmv = 0;
+      var freeOrders = 0;
+      var cannibalizedOrders = 0;
+      var tbodyHtml = "";
+
+      for (var i = 0; i < segments.length; i++) {
+        var s = segments[i];
+        if (s.orders <= 0.5) continue;
+
+        var segGmv = s.orders * s.aov;
+        var segFree = s.orders * s.freeRatio;
+        var unitSub = s.freeRatio * courier;
+        var unitContrib = (s.aov * 0.108) - 1200 - unitSub;
+        var segContrib = unitContrib * s.orders;
+
+        totalOrders += s.orders;
+        gmv += segGmv;
+        freeOrders += segFree;
+
+        if (s.baseFree === 0 && s.freeRatio > 0 && s.baseCount > 0) {
+          cannibalizedOrders += s.baseCount * s.freeRatio;
+        }
+
+        var pctFree = Math.round(s.freeRatio * 100);
+        var badge = pctFree === 100
+          ? '<span class="pill pill-free">BEPUL (100%)</span>'
+          : (pctFree > 0
+            ? '<span class="pill pill-part">QISMAN (' + pctFree + '%)</span>'
+            : '<span class="pill pill-paid">Mijoz to'laydi</span>');
+
+        var uClass = unitContrib >= 0 ? "text-green" : "text-rose";
+
+        tbodyHtml += "<tr>" +
+          "<td style='font-weight:600; color:#fff;'>" + s.name + "</td>" +
+          "<td class='text-right'>" + fmtNum(s.orders) + "</td>" +
+          "<td class='text-right'>" + fmtNum(s.aov) + " so'm</td>" +
+          "<td class='text-center'>" + badge + "</td>" +
+          "<td class='text-right " + uClass + "' style='font-weight:700;'>" + fmtMoney(unitContrib) + "</td>" +
+          "<td class='text-right' style='font-weight:700;'>" + fmtMoney(segContrib) + "</td>" +
+          "</tr>";
+      }
+
+      document.getElementById("segmentTableBody").innerHTML = tbodyHtml;
+
+      var commission = gmv * 0.12;
+      var acquiring = gmv * 0.012;
+      var support = totalOrders * 1200;
+      var subsidy = freeOrders * courier;
+      var contribution = commission - subsidy - acquiring - support;
+      var netProfit = contribution - 2800000000;
+      var breakEven = (courier + 1200) / 0.108;
+      var canCost = cannibalizedOrders * courier;
+
+      document.getElementById("breakEvenVal").textContent = fmtNum(breakEven) + " so'm";
+      document.getElementById("gmvVal").textContent = fmtPlain(gmv);
+      document.getElementById("ordersVal").textContent = fmtNum(totalOrders) + " ta buyurtma";
+      document.getElementById("subVal").textContent = fmtPlain(subsidy);
+      document.getElementById("freeOrdersVal").textContent = fmtNum(freeOrders) + " ta bepul buyurtma";
+      document.getElementById("canVal").textContent = fmtPlain(canCost);
+
+      var addedFree = Math.max(1, freeOrders - 120000);
+      var canShare = cannibalizedOrders > 0 ? Math.min(100, (cannibalizedOrders / addedFree) * 100).toFixed(1) : "0.0";
+      document.getElementById("canPctVal").textContent = cannibalizedOrders > 0
+        ? "Yangi subsidiyaning " + canShare + "% i eski mijozlarga"
+        : "Kannibalizatsiya yo'q";
+
+      document.getElementById("contribVal").textContent = fmtPlain(contribution);
+      document.getElementById("unitContribVal").textContent = "O'rtacha " + fmtNum(contribution / totalOrders) + " so'm / buyurtma";
+
+      var npEl = document.getElementById("netProfitVal");
+      npEl.textContent = fmtMoney(netProfit);
+      npEl.className = "kpi-num " + (netProfit >= 0 ? "text-green" : "text-rose");
+
+      var daily = netProfit / 30.0;
+      var perMin = netProfit / (30.0 * 24.0 * 60.0);
+      document.getElementById("burnRateVal").textContent = fmtMoney(daily) + " / kun (" + fmtNum(perMin) + " so'm/daq)";
+
+      var banner = document.getElementById("statusBanner");
+      var badge = document.getElementById("statusBadge");
+      var title = document.getElementById("statusTitle");
+      var profitCard = document.getElementById("profitCard");
+
+      if (netProfit < 0) {
+        banner.className = "banner banner-loss";
+        badge.className = "badge-loss";
+        badge.textContent = "XAVFLI ZONA • ZARAR REJIMI";
+        var daysLeft = (342320000 / Math.abs(daily)).toFixed(1);
+        title.textContent = "Kompaniya zarar ko'rmoqda! Sentyabr foydasi " + daysLeft + " kunda yonib tugaydi.";
+        profitCard.style.borderColor = "#f43f5e";
+      } else {
+        banner.className = "banner banner-profit";
+        badge.className = "badge-profit";
+        badge.textContent = "BARQAROR • FOYDA REJIMI";
+        title.textContent = "Unit economics ijobiy: kompaniya barqaror foyda keltirmoqda.";
+        profitCard.style.borderColor = "#10b981";
+      }
+    }
+
+    function setPreset(t, c, m) {
+      document.getElementById("threshSlider").value = t;
+      document.getElementById("courierSlider").value = c;
+      document.getElementById("migSlider").value = m;
+      recalculate();
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+      var s1 = document.getElementById("threshSlider");
+      var s2 = document.getElementById("courierSlider");
+      var s3 = document.getElementById("migSlider");
+
+      s1.addEventListener("input", recalculate);
+      s1.addEventListener("change", recalculate);
+      s2.addEventListener("input", recalculate);
+      s2.addEventListener("change", recalculate);
+      s3.addEventListener("input", recalculate);
+      s3.addEventListener("change", recalculate);
+
+      document.getElementById("btnPreset150").addEventListener("click", function() { setPreset(150000, 18000, 0); });
+      document.getElementById("btnPreset100").addEventListener("click", function() { setPreset(100000, 18000, 25); });
+      document.getElementById("btnPreset180").addEventListener("click", function() { setPreset(180000, 14000, 0); });
+
+      recalculate();
+    });
+  </script>
+</body>
+</html>
